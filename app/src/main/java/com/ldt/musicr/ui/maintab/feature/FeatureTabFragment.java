@@ -29,6 +29,7 @@ import com.ldt.musicr.loader.medialoader.SongLoader;
 import com.ldt.musicr.model.Playlist;
 import com.ldt.musicr.ui.maintab.subpages.viewplaylist.ViewPlaylistFragment;
 import com.zalo.gitlabmobile.notification.MessageEvent;
+import com.ldt.musicr.util.PlaylistOrderUtil;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -93,12 +94,25 @@ public class FeatureTabFragment extends MusicServiceNavigationFragment implement
     private void refreshData() {
         // Las sugerencias se calculan a partir de la biblioteca ya cargada.
         if (getActivity() != null) {
-            mFeatureLinearHolder.setSuggestedPlaylists(PlaylistLoader.getAllPlaylistsWithAuto(getActivity()));
+            refreshPlaylistCarousel();
             mFeatureLinearHolder.setSuggestedSongs(SongLoader.getAllSongs(getActivity()));
         }
 
         mSwipeRefreshLayout.setRefreshing(false);
 
+    }
+
+    private void refreshPlaylistCarousel() {
+        if (getActivity() != null && mFeatureLinearHolder != null) {
+            mFeatureLinearHolder.setSuggestedPlaylists(PlaylistOrderUtil.orderForFeatured(
+                    getActivity(), PlaylistLoader.getAllPlaylistsWithAuto(getActivity())));
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshPlaylistCarousel();
     }
 
     @Override

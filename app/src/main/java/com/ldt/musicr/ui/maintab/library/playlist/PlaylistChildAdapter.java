@@ -19,17 +19,15 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 
-import com.ldt.musicr.loader.medialoader.TopAndRecentlyPlayedTracksLoader;
 import com.ldt.musicr.ui.maintab.feature.FeaturePlaylistAdapter;
 import com.ldt.musicr.util.PlaylistArtworkGenerator;
 import com.ldt.musicr.ui.widget.BounceInterpolator;
 import com.ldt.musicr.util.Tool;
 import com.ldt.musicr.R;
-import com.ldt.musicr.loader.medialoader.LastAddedLoader;
-import com.ldt.musicr.loader.medialoader.PlaylistSongLoader;
-
 import com.ldt.musicr.model.Playlist;
 import com.ldt.musicr.model.Song;
+import com.ldt.musicr.util.MusicUtil;
+import com.ldt.musicr.util.PlaylistOrderUtil;
 import com.ldt.musicr.util.Util;
 import com.makeramen.roundedimageview.RoundedDrawable;
 
@@ -56,14 +54,6 @@ public class PlaylistChildAdapter extends RecyclerView.Adapter<PlaylistChildAdap
     }
 
     private Context mContext;
-
-    public void setShowAuto(boolean showAuto) {
-        this.showAuto = showAuto;
-    }
-
-    private boolean showAuto;
-    private int songCountInt;
-    private long firstAlbumID=-1;
 
     public void setOnItemClickListener(FeaturePlaylistAdapter.PlaylistClickListener listener) {
         mListener = listener;
@@ -108,7 +98,6 @@ public class PlaylistChildAdapter extends RecyclerView.Adapter<PlaylistChildAdap
 
         new PlaylistBitmapLoader(this,playlist,itemHolder).executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
 
-        itemHolder.mImage.setTag(firstAlbumID);
         itemHolder.mTitle.setText(playlist.name);
         if(Util.isLollipop()) itemHolder.mImage.setTransitionName("transition_album_art"+i);
     }
@@ -118,22 +107,24 @@ public class PlaylistChildAdapter extends RecyclerView.Adapter<PlaylistChildAdap
         return  mPlaylistData.size();
     }
 
-    public List<Song> getPlaylistWithListId(int position, int id) {
-        if(mContext!=null) {
-            firstAlbumID = -1;
-            if(showAuto) {
-                switch (position) {
-                    case 0: return  LastAddedLoader.getLastAddedSongs(mContext);
-                    case 1:
-                        return TopAndRecentlyPlayedTracksLoader.getRecentlyPlayedTracks(mContext);
-                    case 2:
-                        return TopAndRecentlyPlayedTracksLoader.getTopTracks(mContext);
-                    default:
-                        return new ArrayList<>(PlaylistSongLoader.getPlaylistSongList(mContext, id));
-                }
-            } else PlaylistSongLoader.getPlaylistSongList(mContext, id);
+    public List<Song> getPlaylistWithListId(Playlist playlist) {
+        return mContext == null ? null : MusicUtil.getPlaylistSongList(
+                mContext, playlist, "");
+    }
+
+    public boolean canMoveItem(int position) {
+        return position >= 0 && position < mPlaylistData.size()
+                && PlaylistOrderUtil.canMove(mPlaylistData.get(position));
+    }
+
+    public boolean moveItem(int fromPosition, int toPosition) {
+        if (!canMoveItem(fromPosition) || !canMoveItem(toPosition) || fromPosition == toPosition) {
+            return false;
         }
-        return null;
+        Playlist playlist = mPlaylistData.remove(fromPosition);
+        mPlaylistData.add(toPosition, playlist);
+        notifyItemMoved(fromPosition, toPosition);
+        return true;
     }
 
     public class ItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener,View.OnTouchListener{
@@ -201,7 +192,7 @@ public class PlaylistChildAdapter extends RecyclerView.Adapter<PlaylistChildAdap
             PlaylistChildAdapter adapter = mWeakAdapter.get();
             ItemHolder itemHolder = mWeakItemHolder.get();
             if (adapter != null && itemHolder != null) {
-                List<Song> l = adapter.getPlaylistWithListId(itemHolder.getAdapterPosition(), mPlaylist.id);
+                List<Song> l = adapter.getPlaylistWithListId(mPlaylist);
                 return PlaylistArtworkGenerator.getBitmap(adapter.mContext, l, false, false);
             } else return null;
         }

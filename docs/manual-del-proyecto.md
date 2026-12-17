@@ -31,6 +31,8 @@ Si el formato de audio no permite generar la forma de onda, se muestra una barra
 | Géneros | [`GenreChildTab.java`](../app/src/main/java/com/ldt/musicr/ui/maintab/library/genre/GenreChildTab.java) | `screen_tab_genre_list.xml` |
 | Carpetas | [`FolderChildTab.java`](../app/src/main/java/com/ldt/musicr/ui/maintab/library/FolderChildTab.java) | `screen_tab_folder_list.xml` |
 
+En Listas, «Añadidas recientemente», «Mis canciones favoritas» y «Reproducidas Recientemente» permanecen fijas al inicio. Las demás listas se reordenan manteniendo pulsado y arrastrando; el orden se guarda localmente. Destacados conserva las mismas tres listas al inicio y ordena las restantes por la última vez que se abrieron. «Más reproducidas» ya no aparece en estas pantallas.
+
 La visibilidad de Géneros y Carpetas depende de `AppConfig.hideIncompleteFeature`.
 
 ## 3. Cómo se conectan las partes

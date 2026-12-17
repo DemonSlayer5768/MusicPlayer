@@ -9,6 +9,7 @@ import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 
@@ -23,6 +24,7 @@ import com.ldt.musicr.ui.maintab.subpages.viewplaylist.ViewPlaylistFragment;
 import com.ldt.musicr.loader.medialoader.PlaylistLoader;
 import com.ldt.musicr.model.Playlist;
 import com.ldt.musicr.ui.maintab.feature.FeaturePlaylistAdapter;
+import com.ldt.musicr.util.PlaylistOrderUtil;
 import com.ldt.musicr.ui.widget.fragmentnavigationcontroller.NavigationFragment;
 
 import butterknife.BindView;
@@ -45,7 +47,6 @@ public class PlaylistChildTab extends MusicServiceFragment implements FeaturePla
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mAdapter.init(requireContext());
-        mAdapter.setShowAuto(true);
         mAdapter.setOnItemClickListener(this);
         if (getActivity() instanceof MusicServiceActivity) {
             ((MusicServiceActivity) getActivity()).addMusicServiceEventListener(this);
@@ -58,6 +59,52 @@ public class PlaylistChildTab extends MusicServiceFragment implements FeaturePla
         ButterKnife.bind(this, view);
         mRecyclerView.setLayoutManager(new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL));
         mRecyclerView.setAdapter(mAdapter);
+        ItemTouchHelper itemTouchHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP | ItemTouchHelper.DOWN | ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT,
+                0) {
+            private boolean moved;
+
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView,
+                                  @NonNull RecyclerView.ViewHolder viewHolder,
+                                  @NonNull RecyclerView.ViewHolder target) {
+                int fromPosition = viewHolder.getBindingAdapterPosition();
+                int toPosition = target.getBindingAdapterPosition();
+                boolean didMove = mAdapter.moveItem(fromPosition, toPosition);
+                moved |= didMove;
+                return didMove;
+            }
+
+            @Override
+            public boolean canDropOver(@NonNull RecyclerView recyclerView,
+                                       @NonNull RecyclerView.ViewHolder current,
+                                       @NonNull RecyclerView.ViewHolder target) {
+                return mAdapter.canMoveItem(target.getBindingAdapterPosition());
+            }
+
+            @Override
+            public int getMovementFlags(@NonNull RecyclerView recyclerView,
+                                        @NonNull RecyclerView.ViewHolder viewHolder) {
+                if (!mAdapter.canMoveItem(viewHolder.getBindingAdapterPosition())) {
+                    return makeMovementFlags(0, 0);
+                }
+                return super.getMovementFlags(recyclerView, viewHolder);
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+            }
+
+            @Override
+            public void clearView(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+                super.clearView(recyclerView, viewHolder);
+                if (moved) {
+                    PlaylistOrderUtil.saveLibraryOrder(requireContext(), mAdapter.mPlaylistData);
+                    moved = false;
+                }
+            }
+        });
+        itemTouchHelper.attachToRecyclerView(mRecyclerView);
         ViewCompat.setOnApplyWindowInsetsListener(mRecyclerView, new OnApplyWindowInsetsListener() {
             @Override
             public WindowInsetsCompat onApplyWindowInsets(View v, WindowInsetsCompat insets) {
@@ -74,7 +121,8 @@ public class PlaylistChildTab extends MusicServiceFragment implements FeaturePla
 
     private void refreshData() {
         if (getActivity() != null) {
-            mAdapter.setData(PlaylistLoader.getAllPlaylistsWithAuto(getActivity()));
+            mAdapter.setData(PlaylistOrderUtil.orderForLibrary(
+                    getActivity(), PlaylistLoader.getAllPlaylistsWithAuto(getActivity())));
         }
     }
 

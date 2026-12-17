@@ -106,7 +106,7 @@ public class FeatureLinearHolder {
         PlaylistMiniAdapter(View v) {
             this.mItemView = v;
             ButterKnife.bind(this, v);
-            mPlaylistAdapter = new FeaturePlaylistAdapter(mContext, true);
+            mPlaylistAdapter = new FeaturePlaylistAdapter(mContext);
             mRecyclerView.setLayoutManager(new LinearLayoutManager(mContext, LinearLayoutManager.HORIZONTAL, false));
 
             mRecyclerView.setAdapter(mPlaylistAdapter);

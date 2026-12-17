@@ -16,6 +16,9 @@ import java.util.ArrayList;
 
 public class PlaylistLoader {
     private static final String TAG = "PlaylistLoader";
+    public static final int ID_LAST_ADDED = -1;
+    public static final int ID_RECENTLY_PLAYED = -2;
+    public static final int ID_FAVORITES = -4;
 
 
     @NonNull
@@ -25,10 +28,15 @@ public class PlaylistLoader {
 
     public static ArrayList<Playlist> getAllPlaylistsWithAuto(@NonNull final  Context context) {
         ArrayList<Playlist> playlists = new ArrayList<>();
-        playlists.add(new Playlist(-1,context.getResources().getString(R.string.playlist_last_added)));
-        playlists.add(new Playlist(-2,context.getResources().getString(R.string.playlist_recently_played)));
-        playlists.add(new Playlist(-3,context.getResources().getString(R.string.playlist_top_tracks)));
-        playlists.addAll(getAllPlaylists(context));
+        playlists.add(new Playlist(ID_LAST_ADDED, context.getString(R.string.playlist_last_added)));
+        playlists.add(new Playlist(ID_FAVORITES, context.getString(R.string.favorites)));
+        playlists.add(new Playlist(ID_RECENTLY_PLAYED, context.getString(R.string.playlist_recently_played)));
+        String favoritesName = context.getString(R.string.favorites);
+        for (Playlist playlist : getAllPlaylists(context)) {
+            if (!favoritesName.equals(playlist.name)) {
+                playlists.add(playlist);
+            }
+        }
         for (Playlist p :
                 playlists) {
             Log.d(TAG, "getAllPlaylistsWithAuto: id = "+p.id+", name = "+p.name);

@@ -21,17 +21,13 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 
-import com.ldt.musicr.loader.medialoader.TopAndRecentlyPlayedTracksLoader;
-import com.ldt.musicr.model.PlaylistSong;
 import com.ldt.musicr.util.PlaylistArtworkGenerator;
 import com.ldt.musicr.ui.widget.BounceInterpolator;
 import com.ldt.musicr.util.Tool;
 import com.ldt.musicr.R;
-import com.ldt.musicr.loader.medialoader.LastAddedLoader;
-import com.ldt.musicr.loader.medialoader.PlaylistSongLoader;
-
 import com.ldt.musicr.model.Playlist;
 import com.ldt.musicr.model.Song;
+import com.ldt.musicr.util.MusicUtil;
 import com.ldt.musicr.util.Util;
 import com.makeramen.roundedimageview.RoundedDrawable;
 
@@ -52,17 +48,13 @@ public class FeaturePlaylistAdapter extends RecyclerView.Adapter<FeaturePlaylist
 
     public PlaylistClickListener mListener;
     private Context mContext;
-    private boolean showAuto;
-    private int songCountInt;
-    private long firstAlbumID = -1;
 
     public interface PlaylistClickListener {
         void onClickPlaylist(Playlist playlist, @Nullable Bitmap bitmap);
     }
 
-    public FeaturePlaylistAdapter(Context mContext, boolean showAuto) {
+    public FeaturePlaylistAdapter(Context mContext) {
         this.mContext = mContext;
-        this.showAuto = showAuto;
     }
 
     public void unBindAdapter() {
@@ -106,17 +98,10 @@ public class FeaturePlaylistAdapter extends RecyclerView.Adapter<FeaturePlaylist
 
         new PlaylistBitmapLoader(this, playlist, itemHolder).execute();
 
-        itemHolder.art.setTag(firstAlbumID);
         itemHolder.title.setText(playlist.name);
         if (Util.isLollipop()) itemHolder.art.setTransitionName("transition_album_art" + i);
     }
 
-
-    private Bitmap getImagePlaylist(int position, Playlist playlist) {
-        List<Song> l = getPlaylistWithListId(position, playlist.id);
-        return PlaylistArtworkGenerator.getBitmap(mContext, l, true, false);
-
-    }
 
     @Override
     public int getItemCount() {
@@ -124,79 +109,8 @@ public class FeaturePlaylistAdapter extends RecyclerView.Adapter<FeaturePlaylist
     }
 
 
-    public List<Song> getPlaylistWithListId(int position, long id) {
-        if (mContext != null) {
-            firstAlbumID = -1;
-            if (showAuto) {
-                switch (position) {
-                    case 0:
-                        return LastAddedLoader.getLastAddedSongs(mContext, null);
-                    case 1:
-                        //TopTracksLoader recentloader = new TopTracksLoader(mContext,TopTracksLoader.QueryType.RecentSongs);
-                        return TopAndRecentlyPlayedTracksLoader.getRecentlyPlayedTracks(mContext);
-                    case 2:
-                        //TopTracksLoader topTracksLoader = new TopTracksLoader(mContext,TopTracksLoader.QueryType.TopTracks);
-                        return TopAndRecentlyPlayedTracksLoader.getTopTracks(mContext);
-                    default:
-                        return new ArrayList<>(PlaylistSongLoader.getPlaylistSongList(mContext, (int) id));// PlaylistSongLoader.getSongsInPlaylist(mContext, id);
-                }
-            } else new ArrayList<>(PlaylistSongLoader.getPlaylistSongList(mContext, (int) id));
-        }
-        return null;
-    }
-
-    private String getPlaylistArtUri(int position, long id) {
-        if (mContext != null) {
-            firstAlbumID = -1;
-            if (showAuto) {
-                switch (position) {
-                    case 0:
-                        List<Song> lastAddedSongs = LastAddedLoader.getLastAddedSongs(mContext);
-                        songCountInt = lastAddedSongs.size();
-
-                        if (songCountInt != 0) {
-                            firstAlbumID = lastAddedSongs.get(0).albumId;
-                            return Util.getAlbumArtUri(firstAlbumID).toString();
-                        } else return "nosongs";
-                    case 1:
-                        //TopTracksLoader recentloader = new TopTracksLoader(mContext, TopTracksLoader.QueryType.RecentSongs);
-                        List<Song> recentsongs = TopAndRecentlyPlayedTracksLoader.getRecentlyPlayedTracks(mContext);// SongLoader.getSongsForCursor(TopTracksLoader.getCursor());
-                        songCountInt = recentsongs.size();
-
-                        if (songCountInt != 0) {
-                            firstAlbumID = recentsongs.get(0).albumId;
-                            return Util.getAlbumArtUri(firstAlbumID).toString();
-                        } else return "nosongs";
-                    case 2:
-                        //TopTracksLoader topTracksLoader = new TopTracksLoader(mContext, TopTracksLoader.QueryType.TopTracks);
-                        List<Song> topsongs = TopAndRecentlyPlayedTracksLoader.getTopTracks(mContext);// SongLoader.getSongsForCursor(TopTracksLoader.getCursor());
-                        songCountInt = topsongs.size();
-
-                        if (songCountInt != 0) {
-                            firstAlbumID = topsongs.get(0).albumId;
-                            return Util.getAlbumArtUri(firstAlbumID).toString();
-                        } else return "nosongs";
-                    default:
-                        List<PlaylistSong> playlistsongs = PlaylistSongLoader.getPlaylistSongList(mContext, (int) id);
-                        songCountInt = playlistsongs.size();
-
-                        if (songCountInt != 0) {
-                            firstAlbumID = playlistsongs.get(0).albumId;
-                            return Util.getAlbumArtUri(firstAlbumID).toString();
-                        } else return "nosongs";
-
-                }
-            } else {
-                List<PlaylistSong> playlistsongs = PlaylistSongLoader.getPlaylistSongList(mContext, (int) id);
-                songCountInt = playlistsongs.size();
-
-                if (songCountInt != 0) {
-                    firstAlbumID = playlistsongs.get(0).albumId;
-                    return Util.getAlbumArtUri(firstAlbumID).toString();
-                } else return "nosongs";
-            }
-        }
-        return null;
+    public List<Song> getPlaylistWithListId(Playlist playlist) {
+        return mContext == null ? null : MusicUtil.getPlaylistSongList(mContext, playlist, "");
     }
 
     public class ItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnTouchListener {
@@ -268,7 +182,7 @@ public class FeaturePlaylistAdapter extends RecyclerView.Adapter<FeaturePlaylist
         @Override
         protected Bitmap doInBackground(Void... v) {
 
-            List<Song> l = mAdapter.getPlaylistWithListId(mItemHolder.getAdapterPosition(), mPlaylist.id);
+            List<Song> l = mAdapter.getPlaylistWithListId(mPlaylist);
             return PlaylistArtworkGenerator.getBitmap(mAdapter.mContext, l, false, false);
         }
     }

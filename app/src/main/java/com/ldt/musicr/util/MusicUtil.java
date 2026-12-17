@@ -406,6 +406,12 @@ public class MusicUtil {
             return LastAddedLoader.getLastAddedSongs(context);
         else if (list.name.equals(context.getString(R.string.playlist_recently_played))) {
             return TopAndRecentlyPlayedTracksLoader.getRecentlyPlayedTracks(context);
+        } else if (isFavoritePlaylist(context, list)) {
+            Playlist favorites = getFavoritesPlaylist(context);
+            if (favorites.id == -1) {
+                return new ArrayList<>();
+            }
+            return new ArrayList<>(PlaylistSongLoader.getPlaylistSongList(context, favorites.id));
         } else if (list.name.equals(context.getString(R.string.playlist_top_tracks))) {
             return TopAndRecentlyPlayedTracksLoader.getTopTracks(context);
         } else {

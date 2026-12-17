@@ -16,6 +16,7 @@ import com.ldt.musicr.ui.base.MPViewModel;
 import com.ldt.musicr.ui.bottomsheet.SortOrderBottomSheet;
 import com.ldt.musicr.util.PlaylistArtworkGenerator;
 import com.ldt.musicr.util.MusicUtil;
+import com.ldt.musicr.util.PlaylistOrderUtil;
 import com.ldt.musicr.util.Util;
 
 import java.util.ArrayList;
@@ -50,7 +51,12 @@ public class ViewPlaylistViewModel extends MPViewModel {
 
             int order = 0;
             if (reliable == null) {
-                if (Util.equals(ACTION_SET_PARAMS, event.getAction()) && Util.equals(state.mPlaylist.name, App.getInstance().getApplicationContext().getResources().getString(R.string.playlist_last_added))) {
+                boolean openingPlaylist = Util.equals(ACTION_SET_PARAMS, event.getAction());
+                if (openingPlaylist) {
+                    PlaylistOrderUtil.recordOpened(
+                            App.getInstance().getApplicationContext(), state.mPlaylist);
+                }
+                if (openingPlaylist && Util.equals(state.mPlaylist.name, App.getInstance().getApplicationContext().getResources().getString(R.string.playlist_last_added))) {
                     order = 2;
                 } else {
                     order = App.getInstance().getPreferencesUtility().getSharePreferences().getInt("sort_order_playlist_" + state.mPlaylist.name + "_" + state.mPlaylist.id, 0);
