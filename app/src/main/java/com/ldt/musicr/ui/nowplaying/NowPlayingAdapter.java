@@ -1,5 +1,6 @@
 package com.ldt.musicr.ui.nowplaying;
 
+import android.graphics.Bitmap;
 import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -9,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 
+import com.bumptech.glide.RequestBuilder;
 import com.ldt.musicr.R;
 import com.ldt.musicr.common.MediaManager;
 import com.ldt.musicr.glide.ArtistGlideRequest;
@@ -94,14 +96,27 @@ public class NowPlayingAdapter extends RecyclerView.Adapter<NowPlayingAdapter.It
             Artist artist = MediaManager.INSTANCE.getArtist(song.artistId);
             int[] screen = Tool.getScreenSize(mContext);
 
-            ArtworkUtils.getBitmapRequestBuilder(itemView.getContext(), song)
+            RequestBuilder<Bitmap> artworkRequest = ArtworkUtils.getBitmapRequestBuilder(itemView.getContext(), song)
                     .override(screen[1])
-                    .placeholder(R.drawable.speaker2)
-                    .error(
-                            ArtistGlideRequest.Builder.from(GlideApp.with(mContext), artist).requestHighResolutionArt(true).whichImage(1).generateBuilder(mContext).build()
-                                    .error(ArtistGlideRequest.Builder.from(GlideApp.with(mContext),artist).requestHighResolutionArt(false).whichImage(1).generateBuilder(mContext).build().error(R.drawable.speaker2)
-                    ))
-                    .into(mImage);
+                    .placeholder(R.drawable.speaker2);
+            if (artist == null) {
+                artworkRequest.error(R.drawable.speaker2);
+            } else {
+                artworkRequest.error(
+                        ArtistGlideRequest.Builder.from(GlideApp.with(mContext), artist)
+                                .requestHighResolutionArt(true)
+                                .whichImage(1)
+                                .generateBuilder(mContext)
+                                .build()
+                                .error(ArtistGlideRequest.Builder.from(GlideApp.with(mContext), artist)
+                                        .requestHighResolutionArt(false)
+                                        .whichImage(1)
+                                        .generateBuilder(mContext)
+                                        .build()
+                                        .error(R.drawable.speaker2))
+                );
+            }
+            artworkRequest.into(mImage);
      /*       ArtistGlideRequest.Builder.from(GlideApp.with(getContext()), mArtist)
                     .tryToLoadOriginal(true)
                     .generateBuilder(getContext())

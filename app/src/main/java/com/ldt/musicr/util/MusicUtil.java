@@ -29,18 +29,14 @@ import com.ldt.musicr.model.Artist;
 import com.ldt.musicr.model.Genre;
 import com.ldt.musicr.model.Playlist;
 import com.ldt.musicr.model.Song;
-import com.ldt.musicr.model.lyrics.AbsSynchronizedLyrics;
 import com.ldt.musicr.service.MusicPlayerRemote;
+import com.ldt.musicr.service.MusicService;
 
-
-import org.jaudiotagger.audio.AudioFileIO;
-import org.jaudiotagger.tag.FieldKey;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)
@@ -339,22 +335,49 @@ public class MusicUtil {
         return PlaylistLoader.getPlaylist(context, context.getString(R.string.favorites));
     }
 
-    /*private static Playlist getOrCreateFavoritesPlaylist(@NonNull final Context context) {
-        return PlaylistLoader.getPlaylist(context, PlaylistsUtil.createPlaylist(context, context.getString(R.string.favorites)));
+    private static Playlist getOrCreateFavoritesPlaylist(@NonNull final Context context) {
+        Playlist playlist = getFavoritesPlaylist(context);
+        if (playlist.id != -1) {
+            return playlist;
+        }
+        int playlistId = PlaylistsUtil.createPlaylist(context, context.getString(R.string.favorites));
+        return PlaylistLoader.getPlaylist(context, playlistId);
     }
 
     public static boolean isFavorite(@NonNull final Context context, @NonNull final Song song) {
-        return PlaylistsUtil.doPlaylistContains(context, getFavoritesPlaylist(context).id, song.id);
+        Playlist playlist = getFavoritesPlaylist(context);
+        return playlist.id != -1 && PlaylistsUtil.doPlaylistContains(context, playlist.id, song.id);
     }
 
+    public static void addToFavorites(@NonNull final Context context, @NonNull final Song song) {
+        if (!isFavorite(context, song)) {
+            Playlist playlist = getOrCreateFavoritesPlaylist(context);
+            if (playlist.id != -1) {
+                PlaylistsUtil.addToPlaylist(context, song, playlist.id, false);
+                notifyFavoritesChanged(context);
+            }
+        }
+    }
+
+    public static void removeFromFavorites(@NonNull final Context context, @NonNull final Song song) {
+        Playlist playlist = getFavoritesPlaylist(context);
+        if (playlist.id != -1 && PlaylistsUtil.doPlaylistContains(context, playlist.id, song.id)) {
+            PlaylistsUtil.removeFromPlaylist(context, song, playlist.id);
+            notifyFavoritesChanged(context);
+        }
+    }
+
+    private static void notifyFavoritesChanged(@NonNull final Context context) {
+        context.sendBroadcast(new Intent(MusicService.MEDIA_STORE_CHANGED));
+    }
 
     public static void toggleFavorite(@NonNull final Context context, @NonNull final Song song) {
         if (isFavorite(context, song)) {
-            PlaylistsUtil.removeFromPlaylist(context, song, getFavoritesPlaylist(context).id);
+            removeFromFavorites(context, song);
         } else {
-            PlaylistsUtil.addToPlaylist(context, song, getOrCreateFavoritesPlaylist(context).id, false);
+            addToFavorites(context, song);
         }
-    }*/
+    }
 
     public static boolean isArtistNameUnknown(@Nullable String artistString) {
         String artistName = artistString;
@@ -377,58 +400,6 @@ public class MusicUtil {
         if (musicMediaTitle.isEmpty()) return "";
         return String.valueOf(musicMediaTitle.charAt(0)).toUpperCase();
     }
-    @Nullable
-    public static String getLyrics(Song song) {
-        String lyrics = null;
-
-        File file = new File(song.data);
-
-        try {
-            lyrics = AudioFileIO.read(file).getTagOrCreateDefault().getFirst(FieldKey.LYRICS);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        if (lyrics == null || lyrics.trim().isEmpty() || !AbsSynchronizedLyrics.isSynchronized(lyrics)) {
-            File dir = file.getAbsoluteFile().getParentFile();
-
-            if (dir != null && dir.exists() && dir.isDirectory()) {
-                String format = ".*%s.*\\.(lrc|txt)";
-                String filename = Pattern.quote(FileUtil.stripExtension(file.getName()));
-                String songtitle = Pattern.quote(song.title);
-
-                final ArrayList<Pattern> patterns = new ArrayList<>();
-                patterns.add(Pattern.compile(String.format(format, filename), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
-                patterns.add(Pattern.compile(String.format(format, songtitle), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
-
-                File[] files = dir.listFiles(f -> {
-                    for (Pattern pattern : patterns) {
-                        if (pattern.matcher(f.getName()).matches()) return true;
-                    }
-                    return false;
-                });
-
-                if (files != null && files.length > 0) {
-                    for (File f : files) {
-                        try {
-                            String newLyrics = FileUtil.read(f);
-                            if (newLyrics != null && !newLyrics.trim().isEmpty()) {
-                                if (AbsSynchronizedLyrics.isSynchronized(newLyrics)) {
-                                    return newLyrics;
-                                }
-                                lyrics = newLyrics;
-                            }
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    }
-                }
-            }
-        }
-
-        return lyrics;
-    }
-
     public static List<Song> getPlaylistSongList(@NonNull Context context, Playlist list, String sortOrder) {
         Log.d(TAG, "getPlaylistWithListId: " + list.id);
         if (list.name.equals(context.getString(R.string.playlist_last_added)))

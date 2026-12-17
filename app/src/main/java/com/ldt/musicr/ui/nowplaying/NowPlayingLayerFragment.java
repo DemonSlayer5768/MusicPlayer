@@ -96,6 +96,7 @@ public class NowPlayingLayerFragment extends CardLayerFragment implements MusicS
     View mSpacingInsetBottom;
 
     private final NowPlayingAdapter mAdapter = new NowPlayingAdapter();
+    private boolean mUserInitiatedArtworkScroll;
 
     @OnClick(R.id.menu_button)
     void more() {
@@ -151,6 +152,25 @@ public class NowPlayingLayerFragment extends CardLayerFragment implements MusicS
         //mViewPager.setAdapter(mAdapter);
 
         snapHelper.attachToRecyclerView(mRecyclerView);
+        mRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    mUserInitiatedArtworkScroll = true;
+                } else if (newState == RecyclerView.SCROLL_STATE_IDLE && mUserInitiatedArtworkScroll) {
+                    mUserInitiatedArtworkScroll = false;
+                    View snappedView = snapHelper.findSnapView(recyclerView.getLayoutManager());
+                    if (snappedView == null) {
+                        return;
+                    }
+
+                    int position = recyclerView.getChildAdapterPosition(snappedView);
+                    if (position != RecyclerView.NO_POSITION && position != MusicPlayerRemote.getPosition()) {
+                        MusicPlayerRemote.playSongAt(position);
+                    }
+                }
+            }
+        });
 
         //mViewPager.setOnTouchListener((v, event) -> mLayerController.streamOnTouchEvent(mRoot,event));
         mRecyclerView.setOnTouchListener((v, event) -> mCardLayerController.dispatchOnTouchEvent(mRoot, event));
@@ -243,7 +263,6 @@ public class NowPlayingLayerFragment extends CardLayerFragment implements MusicS
     @Override
     public void onPaletteChanged() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-
             ((RippleDrawable) mPlayPauseButton.getBackground()).setColor(ColorStateList.valueOf(Tool.getBaseColor()));
             ((RippleDrawable) mPrevButton.getBackground()).setColor(ColorStateList.valueOf(Tool.getBaseColor()));
             ((RippleDrawable) mMenuButton.getBackground()).setColor(ColorStateList.valueOf(Tool.getBaseColor()));
@@ -485,12 +504,12 @@ public class NowPlayingLayerFragment extends CardLayerFragment implements MusicS
         mBigArtist.setText(song.artistName);
 
         String path = song.data;
-        long duration = song.duration;
-        if (duration > 0 && path != null && !path.isEmpty() && mVisualSeekBar.getCurrentSongID() != song.id) {
+        long duration = song.duration > 0 ? song.duration : MusicPlayerRemote.getSongDurationMillis();
+        if (duration > 0 && mVisualSeekBar.getCurrentSongID() != song.id) {
             Log.d(TAG, "start visualize " + path + "dur = " + duration + ", pos = " + MusicPlayerRemote.getSongProgressMillis());
             mVisualSeekBar.visualize(song, duration, MusicPlayerRemote.getSongProgressMillis());
         } else {
-            Log.d(TAG, "ignore visualize " + path);
+            Log.d(TAG, "ignore visualize " + path + " dur = " + duration);
         }
 
         mVisualSeekBar.postDelayed(mUpdateProgress, 10);

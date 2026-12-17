@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.motion.widget.MotionLayout;
 import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -21,6 +22,7 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -32,8 +34,8 @@ import com.ldt.musicr.service.MusicService;
 import com.ldt.musicr.service.MusicServiceEventListener;
 import com.ldt.musicr.ui.AppActivity;
 import com.ldt.musicr.ui.CardLayerController;
-import com.ldt.musicr.ui.floating.LyricFragment;
 import com.ldt.musicr.ui.maintab.CardLayerFragment;
+import com.ldt.musicr.util.MusicUtil;
 import com.ldt.musicr.util.Tool;
 
 import java.util.ArrayList;
@@ -66,10 +68,14 @@ public class PlayingQueueLayerFragment extends CardLayerFragment implements Musi
     @BindView(R.id.constraint_root)
     ViewGroup mConstraintRoot;
 
-    @OnClick(R.id.lyric)
-    void showLyric() {
-        if (getActivity() != null)
-            LyricFragment.newInstance().show(getActivity().getSupportFragmentManager(), "LyricBottomSheet");
+    @OnClick(R.id.favorite_button)
+    void toggleFavorite() {
+        Song song = MusicPlayerRemote.getCurrentSong();
+        if (song == null || song.id == -1) {
+            return;
+        }
+        MusicUtil.toggleFavorite(requireContext(), song);
+        updateFavoriteButton(true);
     }
 
     @OnClick(R.id.save)
@@ -88,8 +94,8 @@ public class PlayingQueueLayerFragment extends CardLayerFragment implements Musi
     @BindView(R.id.recycler_view)
     RecyclerView mRecyclerView;
 
-    @BindView(R.id.lyric)
-    View mLyricView;
+    @BindView(R.id.favorite_button)
+    ImageView mFavoriteButton;
     @BindView(R.id.save)
     View mSaveView;
 
@@ -397,6 +403,7 @@ public class PlayingQueueLayerFragment extends CardLayerFragment implements Musi
     @Override
     public void onQueueChanged() {
         setData(MusicPlayerRemote.getPlayingQueue());
+        updateFavoriteButton(false);
     }
 
 
@@ -411,7 +418,7 @@ public class PlayingQueueLayerFragment extends CardLayerFragment implements Musi
 
             ((RippleDrawable) mShuffleButton.getBackground()).setColor(ColorStateList.valueOf(Tool.getBaseColor()));
             ((RippleDrawable) mRepeatButton.getBackground()).setColor(ColorStateList.valueOf(Tool.getBaseColor()));
-            ((RippleDrawable) mLyricView.getBackground()).setColor(ColorStateList.valueOf(Tool.getBaseColor()));
+            ((RippleDrawable) mFavoriteButton.getBackground()).setColor(ColorStateList.valueOf(Tool.getBaseColor()));
             ((RippleDrawable) mSaveView.getBackground()).setColor(ColorStateList.valueOf(Tool.getBaseColor()));
         }
         onColorPaletteReady(Tool.ColorOne, Tool.ColorTwo, Tool.AlphaOne, Tool.AlphaTwo);
@@ -422,6 +429,7 @@ public class PlayingQueueLayerFragment extends CardLayerFragment implements Musi
     @Override
     public void onPlayingMetaChanged() {
         mAdapter.notifyOnMediaStateChanged(AbsMediaAdapter.PLAY_STATE_CHANGED);
+        updateFavoriteButton(false);
     }
 
     @Override
@@ -442,6 +450,37 @@ public class PlayingQueueLayerFragment extends CardLayerFragment implements Musi
 
     public void setData(List<Song> songs2) {
         mAdapter.setData(songs2);
+    }
+
+    private void updateFavoriteButton(boolean animate) {
+        if (mFavoriteButton == null || getView() == null || !isAdded()) {
+            return;
+        }
+
+        Song song = MusicPlayerRemote.getCurrentSong();
+        boolean isFavorite = song != null && song.id != -1 && MusicUtil.isFavorite(requireContext(), song);
+        mFavoriteButton.setColorFilter(ContextCompat.getColor(
+                requireContext(), isFavorite ? R.color.flatRed : android.R.color.white));
+        mFavoriteButton.setContentDescription(getString(
+                isFavorite ? R.string.remove_from_favorites : R.string.add_to_favorites));
+        mFavoriteButton.setSelected(isFavorite);
+
+        if (animate) {
+            mFavoriteButton.animate().cancel();
+            mFavoriteButton.setScaleX(1f);
+            mFavoriteButton.setScaleY(1f);
+            mFavoriteButton.animate()
+                    .scaleX(1.25f)
+                    .scaleY(1.25f)
+                    .setDuration(120)
+                    .setInterpolator(new OvershootInterpolator(2f))
+                    .withEndAction(() -> mFavoriteButton.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setDuration(100)
+                            .start())
+                    .start();
+        }
     }
 
 }

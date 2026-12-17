@@ -16,6 +16,9 @@ El módulo Android está en `app/`. El código combina Java y Kotlin, y las vist
 | Cola | [`PlayingQueueLayerFragment.java`](../app/src/main/java/com/ldt/musicr/ui/playingqueue/PlayingQueueLayerFragment.java) | [`screen_playing_queue.xml`](../app/src/main/res/layouts/screen/layout/screen_playing_queue.xml) | [`PlayingQueueAdapter.java`](../app/src/main/java/com/ldt/musicr/ui/playingqueue/PlayingQueueAdapter.java) enlaza las canciones de la cola. |
 | Configuración | [`SettingTabFragment.java`](../app/src/main/java/com/ldt/musicr/ui/maintab/setting/SettingTabFragment.java) | [`screen_setting_tab.xml`](../app/src/main/res/layouts/screen/layout/screen_setting_tab.xml) | [`MoreOptionFragment.java`](../app/src/main/java/com/ldt/musicr/ui/maintab/subpages/MoreOptionFragment.java) y `screen_setting_advance.xml` contienen opciones adicionales. |
 
+En Reproducción, deslizar horizontalmente sobre la carátula cambia a la pista correspondiente de la cola.
+Si el formato de audio no permite generar la forma de onda, se muestra una barra de progreso sencilla que sigue permitiendo buscar dentro de la pista.
+
 ### Subpestañas de Biblioteca
 
 [`LibraryPagerAdapter.java`](../app/src/main/java/com/ldt/musicr/ui/maintab/library/LibraryPagerAdapter.java) determina el orden. Cada subpestaña tiene su propio fragment y layout:

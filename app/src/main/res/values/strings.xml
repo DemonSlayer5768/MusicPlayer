@@ -44,7 +44,7 @@
     <string name="durationformatlong" translatable="false"><xliff:g id="format">%1$d:%2$02d:%3$02d</xliff:g></string>
     <string name="playlist_last_added">Last Added</string>
     <string name="playlist_recently_played">Recently Played</string>
-    <string name="playlist_top_tracks">My Top Tracks</string>
+    <string name="playlist_top_tracks">Most Played</string>
     <string name="this_is_name_of_the_song">This Is Name Of The Song</string>
     <string name="the_name_of_the_song">The Name Of The Song</string>
     <string name="the_artist_of_the_song">The Artist Of The Song</string>
@@ -164,6 +164,8 @@
 
 
     <string name="add_to_playlist">Add to playlist</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
     <string name="go_to_album">Go to album</string>
     <string name="go_to_artist">Go to artist</string>
     <string name="add_to_queue">Add to queue</string>
@@ -262,10 +264,8 @@
     <string name="grant_permission_order_description">Music ® needs storage permission to access your music library. Without this permission, the application couldn\'t run properly.</string>
     <string name="access_external_storage">Access External Storage</string>
     <string name="allow_access">Allow Access</string>
-    <string name="fill_this_field_by_lyric">Fill this field by lyric</string>
     <string name="save_as">Save as</string>
     <string name="unknown_genres">Unknown Genres</string>
-    <string name="lyric">Lyric</string>
     <string name="all_songs">All Songs</string>
     <string name="play_in">play in</string>
     <string name="unknown_playlist">Unknown Playlist</string>
@@ -312,7 +312,6 @@
     <string name="create">Create one now</string>
     <string name="customization">Customization</string>
     <string name="artist_image_background">Use Artist image as background</string>
-    <string name="show_lyric">Show lyric</string>
     <string name="in_app_volume">In-App Volume</string>
     <string name="specific_playlist_note">Playlists with songs do not appear in any other playlists, including playlist All Songs. Create somethings like Blacklist, English Study List, etc.</string>
     <string name="change_languague_note">Require a quick restart to affect the change, music won\'t be stopped.</string>

@@ -41,7 +41,7 @@
     <string name="number_songs_add_playlist"><xliff:g example="1" id="number">%d</xliff:g> canciones añadidas a la lista.</string>
     <string name="playlist_last_added">Añadidas recientemente</string>
     <string name="playlist_recently_played">Reproducidas recientemente</string>
-    <string name="playlist_top_tracks">Mis canciones favoritas</string>
+    <string name="playlist_top_tracks">Más reproducidas</string>
     <string name="this_is_name_of_the_song">Este es el nombre de la canción</string>
     <string name="the_name_of_the_song">Nombre de la canción</string>
     <string name="the_artist_of_the_song">Artista de la canción</string>
@@ -142,6 +142,8 @@
     <string name="tap_to_start">Toca para iniciar Timber</string>
     <string name="widget_white">Widget claro de Timber</string>
     <string name="add_to_playlist">Añadir a la lista</string>
+    <string name="add_to_favorites">Añadir a favoritos</string>
+    <string name="remove_from_favorites">Eliminar de favoritos</string>
     <string name="go_to_album">Ir al álbum</string>
     <string name="go_to_artist">Ir al artista</string>
     <string name="add_to_queue">Añadir a la cola</string>
@@ -180,7 +182,7 @@
     <string name="failed_to_save_playlist">No se pudo guardar la lista (%s).</string>
     <string name="saved_x_playlists_to_x">Se guardaron %1$d listas en %2$s.</string>
     <string name="see_all_songs">Ver todas las canciones</string>
-    <string name="favorites">Favoritos</string>
+    <string name="favorites">Mis canciones favoritas</string>
     <string name="sort_by_name_asc">Ordenar por título</string>
     <string name="sort_by_name_desc">Ordenar por título (descendente)</string>
     <string name="sort_by_time_asc">Ordenar por fecha de incorporación</string>
@@ -242,10 +244,8 @@
     <string name="grant_permission_order_description">Music ® necesita permiso de almacenamiento para acceder a tu biblioteca de música. Sin este permiso, la aplicación no funcionará correctamente.</string>
     <string name="access_external_storage">Acceder al almacenamiento</string>
     <string name="allow_access">Permitir acceso</string>
-    <string name="fill_this_field_by_lyric">Completar este campo con la letra</string>
     <string name="save_as">Guardar como</string>
     <string name="unknown_genres">Géneros desconocidos</string>
-    <string name="lyric">Letra</string>
     <string name="all_songs">Todas las canciones</string>
     <string name="play_in">reproducir en</string>
     <string name="unknown_playlist">Lista desconocida</string>
@@ -283,7 +283,6 @@
     <string name="create">Crear ahora</string>
     <string name="customization">Personalización</string>
     <string name="artist_image_background">Usar una imagen del artista como fondo</string>
-    <string name="show_lyric">Mostrar letra</string>
     <string name="in_app_volume">Volumen de la aplicación</string>
     <string name="specific_playlist_note">Las canciones de estas listas no aparecerán en otras listas, incluida «Todas las canciones». Puedes crear listas como «Lista negra» o «Audiolibros».</string>
     <string name="change_languague_note">La aplicación se reiniciará para aplicar el cambio. La música seguirá reproduciéndose.</string>

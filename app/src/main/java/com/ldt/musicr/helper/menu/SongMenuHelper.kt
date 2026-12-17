@@ -12,7 +12,6 @@ import com.ldt.musicr.util.MusicUtil
 import com.ldt.musicr.ui.dialog.DeleteSongsDialog
 import com.ldt.musicr.ui.dialog.AddToPlaylistDialog
 import com.ldt.musicr.service.MusicPlayerRemote
-import com.ldt.musicr.ui.floating.LyricFragment
 import com.ldt.musicr.util.NavigationUtil
 import com.ldt.musicr.util.RingtoneManager
 
@@ -26,8 +25,7 @@ object SongMenuHelper {
         R.string.add_to_queue,
         R.string.add_to_playlist,  /*    R.string.go_to_source_playlist,*/ /*        R.string.go_to_album,*/
         R.string.go_to_artist,
-        R.string.show_lyric,
-        R.string.edit_tag,
+        R.string.add_to_favorites,
         R.string.detail,
         R.string.divider,
         R.string.share,
@@ -43,8 +41,7 @@ object SongMenuHelper {
         R.string.add_to_queue,
         R.string.add_to_playlist,  /*    R.string.go_to_source_playlist,*/ /*        R.string.go_to_album,*/
         R.string.go_to_artist,
-        R.string.show_lyric,
-        R.string.edit_tag,
+        R.string.add_to_favorites,
         R.string.detail,
         R.string.divider,
         R.string.share,
@@ -60,8 +57,7 @@ object SongMenuHelper {
         R.string.remove_from_queue,
         R.string.add_to_playlist,  /* R.string.go_to_source_playlist,*/ /*        R.string.go_to_album,*/
         R.string.go_to_artist,
-        R.string.show_lyric,
-        R.string.edit_tag,
+        R.string.add_to_favorites,
         R.string.detail,
         R.string.divider,
         R.string.share,
@@ -76,8 +72,7 @@ object SongMenuHelper {
         R.string.play_preview,  /* R.string.remove_from_queue,*/ /*  R.string.go_to_source_playlist,*/
         R.string.add_to_playlist,  /*        R.string.go_to_album,*/
         R.string.go_to_artist,
-        R.string.show_lyric,
-        R.string.edit_tag,
+        R.string.add_to_favorites,
         R.string.detail,
         R.string.divider,
         R.string.share,
@@ -92,8 +87,7 @@ object SongMenuHelper {
         R.string.play_preview,
         R.string.add_to_queue,
         R.string.add_to_playlist,  /*    R.string.go_to_source_playlist,*/ /*        R.string.go_to_album,*/ /*R.string.go_to_artist,*/
-        R.string.show_lyric,
-        R.string.edit_tag,
+        R.string.add_to_favorites,
         R.string.detail,
         R.string.divider,
         R.string.share,
@@ -158,8 +152,14 @@ object SongMenuHelper {
                 MusicPlayerRemote.enqueue(song)
                 return true
             }
-            R.string.show_lyric -> LyricFragment.newInstance(song).show(activity.supportFragmentManager, LyricFragment.TAG)
-            R.string.edit_tag -> return true
+            R.string.add_to_favorites -> {
+                MusicUtil.addToFavorites(activity, song)
+                return true
+            }
+            R.string.remove_from_favorites -> {
+                MusicUtil.removeFromFavorites(activity, song)
+                return true
+            }
             R.string.detail ->                 //  SongDetailDialog.create(song).show(activity.getSupportFragmentManager(), "SONG_DETAILS");
                 return true
             R.string.go_to_album ->                 // NavigationUtil.goToAlbum(activity, song.albumId);
@@ -170,5 +170,16 @@ object SongMenuHelper {
             }
         }
         return false
+    }
+
+    @JvmStatic
+    fun resolveFavoriteOptions(options: IntArray, isFavorite: Boolean): IntArray {
+        return options.map { option ->
+            if (isFavorite && option == R.string.add_to_favorites) {
+                R.string.remove_from_favorites
+            } else {
+                option
+            }
+        }.toIntArray()
     }
 }

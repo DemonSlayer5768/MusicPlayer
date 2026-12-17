@@ -26,7 +26,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.ldt.musicr.helper.menu.MenuHelper;
+import com.ldt.musicr.helper.menu.SongMenuHelper;
 import com.ldt.musicr.model.Media;
+import com.ldt.musicr.model.Song;
+import com.ldt.musicr.util.MusicUtil;
 import com.ldt.musicr.util.Tool;
 import com.ldt.musicr.R;
 
@@ -40,6 +43,7 @@ import static com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_
 public class OptionBottomSheet extends BottomSheetDialogFragment implements View.OnClickListener{
     public final static String OPTION_RES_ARRAY = "option_res_array";
     private int[] mOptionStringID;
+    private int[] mResolvedOptionStringID;
 
     @Override
     public int getTheme() {
@@ -161,7 +165,13 @@ public class OptionBottomSheet extends BottomSheetDialogFragment implements View
             textView.setOnClickListener(this);
         }
         return view;*/
-        return initLayout(getContext(),mOptionStringID);
+        mResolvedOptionStringID = mOptionStringID;
+        if (mObject instanceof Song) {
+            mResolvedOptionStringID = SongMenuHelper.resolveFavoriteOptions(
+                    mOptionStringID,
+                    MusicUtil.isFavorite(requireContext(), (Song) mObject));
+        }
+        return initLayout(getContext(), mResolvedOptionStringID);
     }
 
     @Override
@@ -169,7 +179,8 @@ public class OptionBottomSheet extends BottomSheetDialogFragment implements View
         if(view instanceof TextView) {
             int item = mOptionViews.indexOf(view);
             if (item != -1 && getActivity() != null) {
-                 MenuHelper.handleMenuClick((AppCompatActivity) getActivity(), mObject, mOptionStringID[item]);
+                int option = mResolvedOptionStringID[item];
+                MenuHelper.handleMenuClick((AppCompatActivity) getActivity(), mObject, option);
                 this.dismiss();
             }
         }

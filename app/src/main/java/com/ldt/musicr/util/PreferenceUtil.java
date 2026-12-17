@@ -74,8 +74,6 @@ public final class PreferenceUtil {
     public static final String START_DIRECTORY = "start_directory";
     public static final String MUSIC_FOLDER_PATH = "music_folder_path";
 
-    public static final String SYNCHRONIZED_LYRICS_SHOW = "synchronized_lyrics_show";
-
     public static final String INITIALIZED_BLACKLIST = "initialized_blacklist";
 
     public static final String LIBRARY_CATEGORIES = "library_categories";
@@ -427,10 +425,6 @@ public final class PreferenceUtil {
 
     public void setMusicFolderPath(String path) {
         mPreferences.edit().putString(MUSIC_FOLDER_PATH, path == null ? "" : path).apply();
-    }
-
-    public final boolean synchronizedLyricsShow() {
-        return mPreferences.getBoolean(SYNCHRONIZED_LYRICS_SHOW, true);
     }
 
     public void setInitializedBlacklist() {
